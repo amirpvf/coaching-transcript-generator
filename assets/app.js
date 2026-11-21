@@ -263,7 +263,8 @@
     v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
     v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
     str(36, 'data'); v.setUint32(40, n * 2, true);
-    for (var i = 0, o = 44; i < n; i++, o += 2) { var x = Math.max(-1, Math.min(1, samples[i])); v.setInt16(o, x < 0 ? x * 0x8000 : x * 0x7fff, true); }
+    if (samples instanceof Int16Array) new Int16Array(buf, 44).set(samples);
+    else for (var i = 0, o = 44; i < n; i++, o += 2) { var x = Math.max(-1, Math.min(1, samples[i])); v.setInt16(o, x < 0 ? x * 0x8000 : x * 0x7fff, true); }
     return new Blob([buf], { type: 'audio/wav' });
   }
   /* نقطه‌ی برش را در کم‌صداترین لحظه‌ی نزدیک به مرز انتخاب می‌کند تا کلمه‌ای نصف نشود */
@@ -275,18 +276,195 @@
     }
     return best;
   }
-  function decode(f) {
-    var RATE = 16000;
+  /* ---------- باز کردن کم‌حافظه‌ی فایل صوتی ----------
+     به‌جای باز کردن کل فایل در یک قدم (که برای جلسه‌های بلند چند گیگابایت حافظه می‌خواهد و مرورگر را از کار می‌اندازد)،
+     فایل به برش‌های چنددقیقه‌ای تقسیم و هر برش جدا باز می‌شود. خروجی: صدای تک‌کاناله ۱۶ کیلوهرتز با دقت ۱۶ بیت. */
+  var RATE = 16000, SLICE_SEC = 240;
+
+  function decodeBuf(ab) {
+    var Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    var ctx = new Ctx(1, RATE, RATE);
+    return new Promise(function (res, rej) { var p = ctx.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); });
+  }
+  /* یک برش را باز می‌کند و به انتهای خروجی اضافه می‌کند؛ اگر طول دقیق برش معلوم باشد، به همان اندازه کوتاه/بلند می‌شود تا زمان‌ها جابه‌جا نشوند */
+  function Sink(totalSec) {
+    var cap = Math.ceil((totalSec || 60) * RATE) + RATE * 2, out = new Int16Array(cap), n = 0;
+    function grow(k) { if (n + k <= out.length) return; var b = new Int16Array(Math.max(out.length * 2, n + k)); b.set(out.subarray(0, n)); out = b; }
+    return {
+      add: function (ab, expectSec) {
+        return decodeBuf(ab).then(function (buf) {
+          var ch = buf.numberOfChannels, len = buf.length, a = buf.getChannelData(0), b = ch > 1 ? buf.getChannelData(1) : null;
+          var want = expectSec ? Math.round(expectSec * RATE) : len, m = Math.min(len, want);
+          grow(want);
+          for (var i = 0; i < m; i++) { var x = b ? (a[i] + b[i]) / 2 : a[i]; x = x > 1 ? 1 : x < -1 ? -1 : x; out[n + i] = x < 0 ? x * 0x8000 : x * 0x7fff; }
+          for (; i < want; i++) out[n + i] = 0;
+          n += want;
+        });
+      },
+      done: function () { return { d: out.subarray(0, n), rate: RATE }; }
+    };
+  }
+  function seq(items, fn) { var p = Promise.resolve(); items.forEach(function (it, i) { p = p.then(function () { return fn(it, i); }); }); return p; }
+  function str4(u, o) { return String.fromCharCode(u[o], u[o + 1], u[o + 2], u[o + 3]); }
+
+  /* --- MP4 / M4A (AAC): بسته‌ها از جعبه‌ی moov خوانده و به صورت جریان ADTS برش زده می‌شوند --- */
+  function mp4Boxes(u, s, e, cb) {
+    var v = new DataView(u.buffer, u.byteOffset, u.byteLength);
+    while (s + 8 <= e) {
+      var size = v.getUint32(s), type = str4(u, s + 4), h = 8;
+      if (size === 1) { size = v.getUint32(s + 8) * 4294967296 + v.getUint32(s + 12); h = 16; }
+      else if (size === 0) size = e - s;
+      if (size < h || s + size > e) break;
+      if (cb(type, s + h, s + size) === false) return;
+      s += size;
+    }
+  }
+  function mp4Track(u) {
+    var v = new DataView(u.buffer, u.byteOffset, u.byteLength), found = null;
+    function walk(s, e, tr) {
+      mp4Boxes(u, s, e, function (t, a, b) {
+        if (t === 'moov' || t === 'mdia' || t === 'minf' || t === 'stbl') walk(a, b, tr);
+        else if (t === 'trak') { var x = {}; walk(a, b, x); if (x.hdlr === 'soun' && x.asc && !found) found = x; }
+        else if (t === 'hdlr') tr.hdlr = str4(u, a + 8);
+        else if (t === 'stsd') { var i = a + 8; mp4Boxes(u, i, b, function (st, sa, sb) { if (st === 'mp4a') ascFrom(sa + 28, sb, tr); return false; }); }
+        else if (t === 'stsz') { var fixed = v.getUint32(a + 4), n = v.getUint32(a + 8); tr.sizes = new Uint32Array(n); for (var k = 0; k < n; k++) tr.sizes[k] = fixed || v.getUint32(a + 12 + k * 4); }
+        else if (t === 'stco' || t === 'co64') { var c = v.getUint32(a + 4), o = new Float64Array(c); for (var j = 0; j < c; j++) o[j] = t === 'stco' ? v.getUint32(a + 8 + j * 4) : v.getUint32(a + 8 + j * 8) * 4294967296 + v.getUint32(a + 12 + j * 8); tr.chunks = o; }
+        else if (t === 'stsc') { var m = v.getUint32(a + 4), r = []; for (var q = 0; q < m; q++) r.push([v.getUint32(a + 8 + q * 12), v.getUint32(a + 12 + q * 12)]); tr.stsc = r; }
+      });
+    }
+    function ascFrom(s, e, tr) {
+      mp4Boxes(u, s, e, function (t, a, b) {
+        if (t !== 'esds') return;
+        for (var i = a + 4; i < b - 2; i++) if (u[i] === 0x05) {
+          var j = i + 1, len = 0, k = 0;
+          do { len = (len << 7) | (u[j] & 0x7f); } while ((u[j++] & 0x80) && ++k < 4);
+          tr.asc = u.subarray(j, j + len); return false;
+        }
+      });
+    }
+    walk(0, u.length, {});
+    if (!found || !found.sizes || !found.chunks || !found.stsc) return null;
+    /* محل هر بسته در فایل */
+    var off = new Float64Array(found.sizes.length), idx = 0, st = found.stsc;
+    for (var c = 0; c < found.chunks.length && idx < off.length; c++) {
+      var per = 0; for (var r = 0; r < st.length; r++) if (st[r][0] <= c + 1) per = st[r][1];
+      var p = found.chunks[c];
+      for (var s2 = 0; s2 < per && idx < off.length; s2++) { off[idx] = p; p += found.sizes[idx]; idx++; }
+    }
+    /* تنظیمات AAC */
+    var asc = found.asc, bit = 0;
+    function rd(n) { var x = 0; for (var i = 0; i < n; i++, bit++) x = (x << 1) | ((asc[bit >> 3] >> (7 - (bit & 7))) & 1); return x; }
+    var aot = rd(5); if (aot === 31) aot = 32 + rd(6);
+    var fi = rd(4), rate; var RATES = [96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350];
+    if (fi === 15) { rate = rd(24); fi = RATES.indexOf(rate); } else rate = RATES[fi];
+    var chc = rd(4);
+    if (aot === 5 || aot === 29) { var ef = rd(4); if (ef === 15) rd(24); aot = rd(5); }
+    if (fi < 0 || aot < 1 || aot > 4 || !chc) return null;
+    return { off: off, sizes: found.sizes, prof: aot - 1, fi: fi, ch: chc, rate: rate };
+  }
+  function adts(u, tr, a, b) {
+    var tot = 0, i; for (i = a; i < b; i++) tot += tr.sizes[i] + 7;
+    var o = new Uint8Array(tot), p = 0;
+    for (i = a; i < b; i++) {
+      var sz = tr.sizes[i], L = sz + 7, s = tr.off[i];
+      o[p] = 0xFF; o[p + 1] = 0xF1; o[p + 2] = (tr.prof << 6) | (tr.fi << 2) | (tr.ch >> 2);
+      o[p + 3] = ((tr.ch & 3) << 6) | (L >> 11); o[p + 4] = (L >> 3) & 0xFF; o[p + 5] = ((L & 7) << 5) | 0x1F; o[p + 6] = 0xFC;
+      o.set(u.subarray(s, s + sz), p + 7); p += L;
+    }
+    return o.buffer;
+  }
+  function liteMp4(u, onPct) {
+    var tr = mp4Track(u); if (!tr) return null;
+    var per = 1024 / tr.rate, n = tr.sizes.length, step = Math.round(SLICE_SEC / per), sl = [];
+    for (var a = 0; a < n; a += step) sl.push([a, Math.min(n, a + step)]);
+    var sink = Sink(n * per);
+    return seq(sl, function (r, i) { onPct(i / sl.length); return sink.add(adts(u, tr, r[0], r[1]), (r[1] - r[0]) * per); }).then(sink.done);
+  }
+
+  /* --- MP3: برش روی مرز فریم‌ها --- */
+  function liteMp3(u, onPct) {
+    var BR = [[0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320], [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160]];
+    var SR = [[44100, 48000, 32000], [22050, 24000, 16000], [11025, 12000, 8000]];
+    var i = 0, frames = [];
+    if (str4(u, 0).slice(0, 3) === 'ID3') i = 10 + ((u[6] & 0x7f) << 21 | (u[7] & 0x7f) << 14 | (u[8] & 0x7f) << 7 | (u[9] & 0x7f));
+    while (i + 4 < u.length) {
+      if (u[i] === 0xFF && (u[i + 1] & 0xE0) === 0xE0) {
+        var ver = (u[i + 1] >> 3) & 3, lay = (u[i + 1] >> 1) & 3, bi = u[i + 2] >> 4, si = (u[i + 2] >> 2) & 3, pad = (u[i + 2] >> 1) & 1;
+        if (ver !== 1 && lay === 1 && bi > 0 && bi < 15 && si < 3) {
+          var v1 = ver === 3, sr = SR[v1 ? 0 : ver === 2 ? 1 : 2][si], br = BR[v1 ? 0 : 1][bi] * 1000;
+          var len = Math.floor((v1 ? 144 : 72) * br / sr) + pad, spf = v1 ? 1152 : 576;
+          if (len > 4) { frames.push([i, spf / sr]); i += len; continue; }
+        }
+      }
+      i++;
+    }
+    if (frames.length < 10) return null;
+    var sl = [], acc = 0, s0 = 0, total = 0;
+    frames.forEach(function (f, k) { total += f[1]; acc += f[1]; if (acc >= SLICE_SEC) { sl.push([frames[s0][0], k + 1 < frames.length ? frames[k + 1][0] : u.length]); s0 = k + 1; acc = 0; } });
+    if (s0 < frames.length) sl.push([frames[s0][0], u.length]);
+    var sink = Sink(total);
+    return seq(sl, function (r, k) { onPct(k / sl.length); return sink.add(u.slice(r[0], r[1]).buffer, 0); }).then(sink.done);
+  }
+
+  /* --- WAV: هر برش یک فایل WAV کوچک با همان سربرگ --- */
+  function liteWav(u, onPct) {
+    var v = new DataView(u.buffer, u.byteOffset, u.byteLength), p = 12, fmt = null, data = null;
+    while (p + 8 <= u.length) { var id = str4(u, p), sz = v.getUint32(p + 4, true); if (id === 'fmt ') fmt = [p + 8, sz]; if (id === 'data') { data = [p + 8, Math.min(sz, u.length - p - 8)]; break; } p += 8 + sz + (sz & 1); }
+    if (!fmt || !data) return null;
+    var align = v.getUint16(fmt[0] + 12, true), bps = v.getUint32(fmt[0] + 8, true); if (!align || !bps) return null;
+    var step = Math.floor(bps * SLICE_SEC / align) * align, sl = [];
+    for (var a = 0; a < data[1]; a += step) sl.push([a, Math.min(data[1], a + step)]);
+    var sink = Sink(data[1] / bps);
+    return seq(sl, function (r, k) {
+      onPct(k / sl.length);
+      var n = r[1] - r[0], h = new Uint8Array(20 + fmt[1] + 8 + n), hv = new DataView(h.buffer);
+      h.set([82, 73, 70, 70]); hv.setUint32(4, h.length - 8, true); h.set([87, 65, 86, 69, 102, 109, 116, 32], 8);
+      hv.setUint32(16, fmt[1], true); h.set(u.subarray(fmt[0], fmt[0] + fmt[1]), 20);
+      var q = 20 + fmt[1]; h.set([100, 97, 116, 97], q); hv.setUint32(q + 4, n, true); h.set(u.subarray(data[0] + r[0], data[0] + r[1]), q + 8);
+      return sink.add(h.buffer, n / bps);
+    }).then(sink.done);
+  }
+
+  /* --- OGG (Opus/Vorbis، مثل ویس تلگرام و واتساپ): برش روی مرز صفحه‌ها با تکرار سربرگ --- */
+  function liteOgg(u, onPct) {
+    var v = new DataView(u.buffer, u.byteOffset, u.byteLength), pages = [], p = 0;
+    while (p + 27 <= u.length && str4(u, p) === 'OggS') {
+      var ns = u[p + 26], body = 0, ends = 0;
+      for (var k = 0; k < ns; k++) { body += u[p + 27 + k]; if (u[p + 27 + k] < 255) ends++; }
+      var g = v.getUint32(p + 6, true) + v.getUint32(p + 10, true) * 4294967296;
+      pages.push({ s: p, e: p + 27 + ns + body, g: g, ends: ends });
+      p += 27 + ns + body;
+    }
+    if (pages.length < 4) return null;
+    var first = u.subarray(pages[0].s + 27 + u[pages[0].s + 26], pages[0].e), opus = str4(first, 0) === 'Opus', need = opus ? 2 : 3;
+    var rate = opus ? 48000 : v.getUint32(pages[0].s + 27 + u[pages[0].s + 26] + 12, true);
+    var hp = 0, got = 0; while (hp < pages.length && got < need) got += pages[hp++].ends;
+    if (got < need || hp >= pages.length) return null;
+    var head = u.subarray(0, pages[hp - 1].e), sl = [], s0 = hp, g0 = 0;
+    for (var i = hp; i < pages.length; i++) {
+      if ((pages[i].g - g0) / rate >= SLICE_SEC || i === pages.length - 1) { sl.push([s0, i, g0, pages[i].g]); s0 = i + 1; g0 = pages[i].g; }
+    }
+    var sink = Sink(pages[pages.length - 1].g / rate);
+    return seq(sl, function (r, k) {
+      onPct(k / sl.length);
+      var a = pages[r[0]].s, b = pages[r[1]].e, o = new Uint8Array(head.length + b - a);
+      o.set(head); o.set(u.subarray(a, b), head.length);
+      return sink.add(o.buffer, k === 0 ? 0 : (r[3] - r[2]) / rate);
+    }).then(sink.done);
+  }
+
+  /* نوع فایل را از چند بایت اول تشخیص می‌دهد؛ اگر نوع ناشناخته بود null برمی‌گرداند */
+  function liteDecode(f, onPct) {
     return f.arrayBuffer().then(function (ab) {
-      var Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-      var ctx = new Ctx(1, RATE, RATE);
-      return new Promise(function (res, rej) { var p = ctx.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); });
-    }).then(function (ab) {
-      var d = ab.getChannelData(0);
-      if (ab.numberOfChannels > 1) { var d2 = ab.getChannelData(1), m = new Float32Array(d.length); for (var i = 0; i < d.length; i++) m[i] = (d[i] + d2[i]) / 2; d = m; }
-      return { d: d, rate: ab.sampleRate };
+      var u = new Uint8Array(ab), h = str4(u, 0), r = null;
+      if (str4(u, 4) === 'ftyp') r = liteMp4(u, onPct);
+      else if (h === 'RIFF' && str4(u, 8) === 'WAVE') r = liteWav(u, onPct);
+      else if (h === 'OggS') r = liteOgg(u, onPct);
+      else if (h.slice(0, 3) === 'ID3' || (u[0] === 0xFF && (u[1] & 0xE0) === 0xE0)) r = liteMp3(u, onPct);
+      return r;
     });
   }
+
   /* گوینده‌های هر تکه را جداگانه به کوچ (C) و مراجع (K) نگاشت می‌کند، سپس همه را با زمان درست کنار هم می‌گذارد */
   function merge(parts) {
     var words = [];
@@ -309,14 +487,16 @@
     return { words: words };
   }
   function runChunked() {
-    status('info', T.preparing, null);
-    return decode(file).then(function (a) {
+    status('info', T.preparing, 0);
+    return liteDecode(file, function (p) { status('info', T.preparing + ' ' + num(Math.round(p * 100)) + '%', p * 100); }).catch(function () { return null; }).then(function (a) {
+      /* نوع فایل برای برش شناخته نشد: کل فایل یک‌جا فرستاده می‌شود (بدون باز کردن در حافظه) */
+      if (!a) return send(file, file.name, '');
       var d = a.d, rate = a.rate, step = CHUNK_SEC * rate, cuts = [0];
       while (d.length - cuts[cuts.length - 1] > step * 1.25) cuts.push(quietCut(d, rate, cuts[cuts.length - 1] + step));
       cuts.push(d.length);
       var total = cuts.length - 1, parts = [], i = 0;
       function next() {
-        if (i >= total) return Promise.resolve(parts);
+        if (i >= total) return Promise.resolve(merge(parts));
         var a0 = cuts[i], a1 = cuts[i + 1], idx = i;
         var blob = wav(d.subarray(a0, a1), rate);
         var label = T.part + ' ' + num(idx + 1) + ' ' + T.of + ' ' + num(total);
@@ -325,7 +505,7 @@
         });
       }
       return next();
-    }).then(merge);
+    });
   }
 
   $('goBtn').addEventListener('click', function () {
