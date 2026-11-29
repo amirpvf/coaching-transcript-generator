@@ -202,6 +202,7 @@
   function errorText(code, body) {
     var msg = '', st = ''; try { var j = JSON.parse(body); st = (j.detail && j.detail.status) || ''; msg = (j.detail && (j.detail.message || j.detail.status)) || ''; } catch (e) {}
     if (st === 'detected_unusual_activity' || /unusual activity|proxy|vpn/i.test(msg)) return T.errFlag;
+    if (st === 'missing_permissions' || /missing the permission/i.test(msg)) return T.errPerm;
     if (code === 401) return T.err401 + (msg ? ' [' + msg + ']' : '');
     if (code === 402 || /quota|credit|limit/i.test(msg)) return T.errQuota;
     if (code === 413) return T.errSize;
