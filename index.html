@@ -121,6 +121,7 @@ code{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Menlo,monospace
 .status.show{display:block}
 .status.info{background:var(--brand-soft)}
 .status.err{background:var(--err-soft);color:var(--err)}
+.status.ok{background:var(--brand-soft);color:var(--ok);font-weight:600}
 .bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:10px}
 .bar i{display:block;height:100%;width:0;background:var(--brand);transition:width .3s}
 .bar.indef i{width:35%;animation:slide 1.3s ease-in-out infinite}
@@ -235,6 +236,17 @@ html[lang=fa] .card ol{list-style-type:persian}
     <div class="tablewrap"><table><thead><tr><th>زمان</th><th>گوینده</th><th>متن</th></tr></thead><tbody id="tbody"></tbody></table></div>
   </section>
 
+  <section class="card" id="fix">
+    <h2><span class="num">⇄</span>تبدیل فایل قبلی به ورد</h2>
+    <p class="sub">اگر قبلاً متن جلسه را از همین سایت گرفته‌اید ولی گوشی آن را بدون پسوند ورد یا با پسوند اشتباه ذخیره کرده و ورد بازش نمی‌کند، همان فایل را اینجا انتخاب کنید تا فایل ورد سالم تحویل بگیرید. نیازی به کلید نیست و هزینه‌ای ندارد.</p>
+    <label class="drop" id="fixDrop"><input id="fixIn" type="file">
+      <strong id="fixTitle">انتخاب فایل قبلی</strong><span>برای انتخاب بزنید</span></label>
+    <div class="notebox">🔒 تبدیل کاملاً روی دستگاه خودتان انجام می‌شود و فایل به هیچ جایی فرستاده نمی‌شود. اگر بعد از تبدیل هم فایل در گوشی درست ذخیره نشد، صفحه را در کروم یا سافاری باز کنید (نه داخل تلگرام یا اینستاگرام).</div>
+    <button class="btn btn-primary btn-block" id="fixBtn" type="button" disabled>تبدیل به ورد</button>
+    <div class="status" id="fixStatus" role="status" aria-live="polite"><div id="fixText"></div><div class="bar hidden" id="fixBar"><i></i></div></div>
+    <div class="actions"><button class="btn btn-ghost hidden" id="fixShare" type="button">📲 ذخیره یا ارسال از گوشی</button></div>
+  </section>
+
   <section class="card" id="guide">
     <h2><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--brand)"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>راهنمای کامل</h2>
     <p class="sub">همه‌چیز درباره‌ی این ابزار، از ضبط جلسه تا تحویل فایل به منتور. روی هر بخش بزنید تا باز شود.</p>
@@ -330,7 +342,7 @@ html[lang=fa] .card ol{list-style-type:persian}
 <tr><th>مشکل یا پیام</th><th>علت و راه‌حل</th></tr>
 <tr><td>دکمه‌ی «ساخت متن جلسه» کم‌رنگ است</td><td>کلید ذخیره نشده یا فایل انتخاب نشده. هر دو را چک کنید.</td></tr>
 <tr><td>«کلید اجازه‌ی Speech to Text ندارد»</td><td>رایج‌ترین مشکل است. کلید درست است ولی دسترسی تبدیل گفتار به متن خاموش مانده. یک کلید تازه بسازید و موقع ساخت <span class="en">Restrict Key</span> را خاموش کنید (یا اگر روشن است، <span class="en">Speech to Text</span> را روی <span class="en">Access</span> بگذارید). ویرایش کلید قبلی گاهی ذخیره نمی‌شود؛ کلید تازه مطمئن‌تر است.</td></tr>
-<tr><td>فایل در گوشی با فرمت ورد ذخیره نشد یا ورد بازش نمی‌کند</td><td>معمولاً به‌خاطر باز کردن سایت داخل تلگرام یا اینستاگرام است. سایت را در کروم یا سافاری باز کنید. اگر فایل پسوند ندارد، اسمش را عوض کنید و آخرش <bdi dir="ltr">.docx</bdi> بگذارید. در گوشی می‌توانید از دکمه‌ی «ذخیره یا ارسال از گوشی» هم استفاده کنید.</td></tr>
+<tr><td>فایل در گوشی با فرمت ورد ذخیره نشد یا ورد بازش نمی‌کند</td><td>معمولاً به‌خاطر باز کردن سایت داخل تلگرام یا اینستاگرام است. سایت را در کروم یا سافاری باز کنید. فایل فعلی را هم در بخش <a href="#fix">«تبدیل فایل قبلی به ورد»</a> همین صفحه بدهید تا فایل ورد سالم تحویل بگیرید. در گوشی می‌توانید از دکمه‌ی «ذخیره یا ارسال از گوشی» هم استفاده کنید.</td></tr>
 <tr><td>«کلید پذیرفته نشد»</td><td>کلید را حذف و دوباره کامل کپی کنید؛ مطمئن شوید فاصله‌ی اضافه ندارد.</td></tr>
 <tr><td>«استفاده‌ی رایگان برای حساب شما بسته است»</td><td>ElevenLabs کل حساب رایگان را مسدود کرده، معمولاً به‌خاطر چند حساب رایگان یا فیلترشکن. عوض کردن فیلترشکن یا کلید فایده ندارد؛ کلید حساب دیگری را که قبلاً کار می‌کرده وارد کنید یا پلن پولی بگیرید.</td></tr>
 <tr><td>«ارتباط برقرار نشد»</td><td>فیلترشکن خاموش است یا اینترنت قطع است.</td></tr>

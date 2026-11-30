@@ -121,6 +121,7 @@ code{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Menlo,monospace
 .status.show{display:block}
 .status.info{background:var(--brand-soft)}
 .status.err{background:var(--err-soft);color:var(--err)}
+.status.ok{background:var(--brand-soft);color:var(--ok);font-weight:600}
 .bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:10px}
 .bar i{display:block;height:100%;width:0;background:var(--brand);transition:width .3s}
 .bar.indef i{width:35%;animation:slide 1.3s ease-in-out infinite}
@@ -235,6 +236,17 @@ html[lang=fa] .card ol{list-style-type:persian}
     <div class="tablewrap"><table><thead><tr><th>Time</th><th>Speaker</th><th>Text</th></tr></thead><tbody id="tbody"></tbody></table></div>
   </section>
 
+  <section class="card" id="fix">
+    <h2><span class="num">⇄</span>Convert an earlier file to Word</h2>
+    <p class="sub">If you already got a transcript from this site but your phone saved it without the Word extension, or with the wrong one, and Word won’t open it, choose that file here to get a working Word file back. No key needed and it’s free.</p>
+    <label class="drop" id="fixDrop"><input id="fixIn" type="file">
+      <strong id="fixTitle">Choose the earlier file</strong><span>Tap to choose</span></label>
+    <div class="notebox">🔒 The conversion happens entirely on your device and the file is not sent anywhere. If the file still isn’t saved properly on your phone, open this page in Chrome or Safari (not inside Telegram or Instagram).</div>
+    <button class="btn btn-primary btn-block" id="fixBtn" type="button" disabled>Convert to Word</button>
+    <div class="status" id="fixStatus" role="status" aria-live="polite"><div id="fixText"></div><div class="bar hidden" id="fixBar"><i></i></div></div>
+    <div class="actions"><button class="btn btn-ghost hidden" id="fixShare" type="button">📲 Save or share from phone</button></div>
+  </section>
+
   <section class="card" id="guide">
     <h2><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:var(--brand)"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Complete guide</h2>
     <p class="sub">Everything about this tool, from recording a session to handing the file to your mentor. Tap a section to open it.</p>
@@ -290,7 +302,7 @@ html[lang=fa] .card ol{list-style-type:persian}
 <tr><th>Problem or message</th><th>Cause and fix</th></tr>
 <tr><td>“Create transcript” is greyed out</td><td>No key saved or no file chosen.</td></tr>
 <tr><td>“The key doesn’t have Speech to Text permission”</td><td>The most common problem. The key is valid but Speech to Text access is off. Create a new key and turn Restrict Key off when creating it (or, if it’s on, set Speech to Text to Access). Editing an existing key sometimes doesn’t save; a new key is more reliable.</td></tr>
-<tr><td>On the phone the file isn’t saved as Word, or Word won’t open it</td><td>Usually because the site was opened inside Telegram or Instagram. Open it in Chrome or Safari. If the file has no extension, rename it and add .docx at the end. On a phone you can also use the “Save or share from phone” button.</td></tr>
+<tr><td>On the phone the file isn’t saved as Word, or Word won’t open it</td><td>Usually because the site was opened inside Telegram or Instagram. Open it in Chrome or Safari. Give the current file to the <a href="#fix">“Convert an earlier file to Word”</a> section on this page to get a working Word file. On a phone you can also use the “Save or share from phone” button.</td></tr>
 <tr><td>“The key was rejected”</td><td>Remove it and copy the whole key again; make sure there are no extra spaces.</td></tr>
 <tr><td>“Free use disabled for your account”</td><td>ElevenLabs has blocked the whole free account, usually because of several free accounts or VPN use. A new VPN or key won’t help; use the key of another account that used to work, or a paid plan.</td></tr>
 <tr><td>“Could not connect”</td><td>VPN off or no internet.</td></tr>
