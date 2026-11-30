@@ -7,8 +7,8 @@ browser to ElevenLabs (Speech to Text) with the user's own API key; the Word fil
 browser. No server, no analytics, no third-party scripts; a Content Security Policy restricts all
 network connections to `api.elevenlabs.io`.
 
-صفحه‌ای بدون سرور که فایل صوتی جلسه‌ی کوچینگ را به متن زمان‌دار با تفکیک کوچ و مراجع، در قالب ورد منتور، تبدیل می‌کند.
-صدا مستقیم از مرورگر کاربر و با کلید خود او به ElevenLabs می‌رود و فایل ورد در خود مرورگر ساخته می‌شود.
+صفحه‌ای بدون سرور که فایل صوتی جلسه‌ی کوچینگ را به متن زمان‌دار با تفکیک کوچ و مراجع، در قالب Word منتور، تبدیل می‌کند.
+صدا مستقیم از مرورگر کاربر و با کلید خود او به ElevenLabs می‌رود و فایل Word در خود مرورگر ساخته می‌شود.
 
 - `index.html` — Persian page / صفحه‌ی فارسی
 - `en/index.html` — English page / صفحه‌ی انگلیسی
