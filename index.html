@@ -187,6 +187,7 @@ html[lang=fa] .card ol{list-style-type:persian}
   <div class="trust"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><div>صدای جلسه مستقیم از دستگاه خودتان به <span class="en">ElevenLabs</span> (ایلون‌لبز) می‌رود و به هیچ سرور دیگری، از جمله سازنده‌ی این صفحه، فرستاده نمی‌شود. فایل <span class="en">Word</span> (ورد) هم روی دستگاه خودتان ساخته می‌شود.</div></div>
 </div></div>
 <main class="wrap">
+  <div class="keepbox hidden" id="iabWarn" role="alert">⚠️ <strong>این صفحه داخل برنامه‌ای مثل تلگرام یا اینستاگرام باز شده است.</strong> مرورگر داخلی این برنامه‌ها معمولاً فایل ورد را درست ذخیره نمی‌کند (بدون پسوند <bdi dir="ltr">.docx</bdi> یا ناقص). قبل از شروع، از منوی بالای صفحه (⋮ یا …) گزینه‌ی «باز کردن در مرورگر» (<span class="en">Open in Chrome / Safari</span>) را بزنید.</div>
   <section class="card">
     <h2><span class="num">۱</span>کلید <span class="en">ElevenLabs</span> (ایلون‌لبز)</h2>
     <p class="sub">فقط یک‌بار لازم است. هر نفر با حساب رایگان خودش ماهانه حدود چهار ساعت و نیم، یعنی تقریباً چهار جلسه‌ی یک‌ساعته، سهمیه دارد.</p>
@@ -228,7 +229,7 @@ html[lang=fa] .card ol{list-style-type:persian}
     </div>
     <p class="sub" style="margin-top:10px">کوچ از روی خود جلسه تشخیص داده شده است؛ کسی که بیشتر سؤال می‌پرسد. اگر برعکس است، دکمه‌ی جابه‌جایی را بزنید.</p>
     <div class="keepbox" id="keepBox">⚠️ <strong>همین حالا فایل ورد را دانلود کنید.</strong> متن فقط تا وقتی این صفحه باز است نگه داشته می‌شود و هیچ‌جا ذخیره نمی‌شود. اگر بدون دانلود صفحه را ببندید، تازه کنید یا از آن خارج شوید، <strong>متن پاک می‌شود</strong> و برای ساختن دوباره باید فایل را دوباره بفرستید که دوباره از سهمیه‌تان کم می‌کند.</div>
-    <div class="actions"><button class="btn btn-primary" id="dlBtn" type="button">دانلود فایل <span class="en">Word</span> (ورد)</button><button class="btn btn-ghost" id="swapBtn" type="button">جابه‌جایی کوچ و مراجع</button></div>
+    <div class="actions"><button class="btn btn-primary" id="dlBtn" type="button">دانلود فایل <span class="en">Word</span> (ورد)</button><button class="btn btn-ghost hidden" id="shareBtn" type="button">📲 ذخیره یا ارسال از گوشی</button><button class="btn btn-ghost" id="swapBtn" type="button">جابه‌جایی کوچ و مراجع</button></div>
     <p class="dl-ok hidden" id="dlOk" role="status"></p>
     <div class="review" id="reviewBox"><h3>این کلمه‌ها را با صدا چک کنید</h3><p style="margin:0 0 8px">موتور تبدیل گفتار به این کلمه‌ها اطمینان کمتری داشته است. همین کلمه‌ها در متن پایین با <mark>رنگ زرد</mark> مشخص شده‌اند؛ کنار هر کدام زمانش در فایل صوتی آمده تا راحت پیدایش کنید.</p><div class="chips" id="chips" dir="rtl"></div></div>
     <div class="tablewrap"><table><thead><tr><th>زمان</th><th>گوینده</th><th>متن</th></tr></thead><tbody id="tbody"></tbody></table></div>
@@ -329,6 +330,7 @@ html[lang=fa] .card ol{list-style-type:persian}
 <tr><th>مشکل یا پیام</th><th>علت و راه‌حل</th></tr>
 <tr><td>دکمه‌ی «ساخت متن جلسه» کم‌رنگ است</td><td>کلید ذخیره نشده یا فایل انتخاب نشده. هر دو را چک کنید.</td></tr>
 <tr><td>«کلید اجازه‌ی Speech to Text ندارد»</td><td>رایج‌ترین مشکل است. کلید درست است ولی دسترسی تبدیل گفتار به متن خاموش مانده. یک کلید تازه بسازید و موقع ساخت <span class="en">Restrict Key</span> را خاموش کنید (یا اگر روشن است، <span class="en">Speech to Text</span> را روی <span class="en">Access</span> بگذارید). ویرایش کلید قبلی گاهی ذخیره نمی‌شود؛ کلید تازه مطمئن‌تر است.</td></tr>
+<tr><td>فایل در گوشی با فرمت ورد ذخیره نشد یا ورد بازش نمی‌کند</td><td>معمولاً به‌خاطر باز کردن سایت داخل تلگرام یا اینستاگرام است. سایت را در کروم یا سافاری باز کنید. اگر فایل پسوند ندارد، اسمش را عوض کنید و آخرش <bdi dir="ltr">.docx</bdi> بگذارید. در گوشی می‌توانید از دکمه‌ی «ذخیره یا ارسال از گوشی» هم استفاده کنید.</td></tr>
 <tr><td>«کلید پذیرفته نشد»</td><td>کلید را حذف و دوباره کامل کپی کنید؛ مطمئن شوید فاصله‌ی اضافه ندارد.</td></tr>
 <tr><td>«استفاده‌ی رایگان برای حساب شما بسته است»</td><td>ElevenLabs کل حساب رایگان را مسدود کرده، معمولاً به‌خاطر چند حساب رایگان یا فیلترشکن. عوض کردن فیلترشکن یا کلید فایده ندارد؛ کلید حساب دیگری را که قبلاً کار می‌کرده وارد کنید یا پلن پولی بگیرید.</td></tr>
 <tr><td>«ارتباط برقرار نشد»</td><td>فیلترشکن خاموش است یا اینترنت قطع است.</td></tr>

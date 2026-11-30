@@ -187,6 +187,7 @@ html[lang=fa] .card ol{list-style-type:persian}
   <div class="trust"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><div>Your audio goes straight from your own device to ElevenLabs and is never sent to any other server, including the maker of this page. The Word file is built on your own device.</div></div>
 </div></div>
 <main class="wrap">
+  <div class="keepbox hidden" id="iabWarn" role="alert">⚠️ <strong>This page is open inside an app such as Telegram or Instagram.</strong> Their built-in browsers often don’t save the Word file properly (no .docx extension, or a broken file). Before you start, use the menu at the top (⋮ or …) and choose “Open in Chrome / Safari”.</div>
   <section class="card">
     <h2><span class="num">1</span>ElevenLabs key</h2>
     <p class="sub">Needed only once. Each person’s free account includes about 4.5 hours a month, roughly four one-hour sessions.</p>
@@ -228,7 +229,7 @@ html[lang=fa] .card ol{list-style-type:persian}
     </div>
     <p class="sub" style="margin-top:10px">The coach is detected from the session itself — the person who asks more questions. If it’s the other way round, tap Swap.</p>
     <div class="keepbox" id="keepBox">⚠️ <strong>Download the Word file now.</strong> The transcript only exists while this page is open and is not saved anywhere. If you close, refresh or leave the page without downloading, <strong>the transcript is deleted</strong> and you would have to send the file again, using your allowance again.</div>
-    <div class="actions"><button class="btn btn-primary" id="dlBtn" type="button">Download Word file</button><button class="btn btn-ghost" id="swapBtn" type="button">Swap coach and client</button></div>
+    <div class="actions"><button class="btn btn-primary" id="dlBtn" type="button">Download Word file</button><button class="btn btn-ghost hidden" id="shareBtn" type="button">📲 Save or share from phone</button><button class="btn btn-ghost" id="swapBtn" type="button">Swap coach and client</button></div>
     <p class="dl-ok hidden" id="dlOk" role="status"></p>
     <div class="review" id="reviewBox"><h3>Check these words against the audio</h3><p style="margin:0 0 8px">The speech engine was less confident about these words. They are <mark>highlighted in yellow</mark> in the text below, each with its time in the recording so you can find it quickly.</p><div class="chips" id="chips" dir="rtl"></div></div>
     <div class="tablewrap"><table><thead><tr><th>Time</th><th>Speaker</th><th>Text</th></tr></thead><tbody id="tbody"></tbody></table></div>
@@ -289,6 +290,7 @@ html[lang=fa] .card ol{list-style-type:persian}
 <tr><th>Problem or message</th><th>Cause and fix</th></tr>
 <tr><td>“Create transcript” is greyed out</td><td>No key saved or no file chosen.</td></tr>
 <tr><td>“The key doesn’t have Speech to Text permission”</td><td>The most common problem. The key is valid but Speech to Text access is off. Create a new key and turn Restrict Key off when creating it (or, if it’s on, set Speech to Text to Access). Editing an existing key sometimes doesn’t save; a new key is more reliable.</td></tr>
+<tr><td>On the phone the file isn’t saved as Word, or Word won’t open it</td><td>Usually because the site was opened inside Telegram or Instagram. Open it in Chrome or Safari. If the file has no extension, rename it and add .docx at the end. On a phone you can also use the “Save or share from phone” button.</td></tr>
 <tr><td>“The key was rejected”</td><td>Remove it and copy the whole key again; make sure there are no extra spaces.</td></tr>
 <tr><td>“Free use disabled for your account”</td><td>ElevenLabs has blocked the whole free account, usually because of several free accounts or VPN use. A new VPN or key won’t help; use the key of another account that used to work, or a paid plan.</td></tr>
 <tr><td>“Could not connect”</td><td>VPN off or no internet.</td></tr>

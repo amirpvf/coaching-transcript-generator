@@ -552,20 +552,45 @@
     if (other) { coachId = other; render(); }
   });
 
-  $('dlBtn').addEventListener('click', function () {
-    if (!result) return;
+  /* ساخت فایل ورد؛ نوع فایل صریحاً docx اعلام می‌شود تا گوشی آن را با پسوند درست ذخیره کند */
+  var DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  function makeDocx() {
     var bin = atob(window.TEMPLATE_B64), u8 = new Uint8Array(bin.length);
     for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-    CoachCore.buildDocx(JSZip, u8, result.rows)
-      .then(function (z) { return z.generateAsync({ type: 'blob', compression: 'DEFLATE', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }); })
-      .then(function (blob) {
-        var name = [T.fileBase, $('coachIn').value.trim()].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]/g, '');
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(blob); a.download = name + '.docx';
-        document.body.appendChild(a); a.click();
-        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
-        markDownloaded(true);
-      })
-      .catch(function (e) { alert(T.errDocx + ' ' + e.message); });
+    var name = [T.fileBase, $('coachIn').value.trim()].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]/g, '') + '.docx';
+    return CoachCore.buildDocx(JSZip, u8, result.rows)
+      .then(function (z) { return z.generateAsync({ type: 'blob', compression: 'DEFLATE', mimeType: DOCX }); })
+      .then(function (blob) { return { blob: new Blob([blob], { type: DOCX }), name: name }; });
+  }
+  $('dlBtn').addEventListener('click', function () {
+    if (!result) return;
+    makeDocx().then(function (f) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(f.blob); a.download = f.name; a.type = DOCX;
+      document.body.appendChild(a); a.click();
+      /* بعضی گوشی‌ها فایل را با تأخیر می‌خوانند؛ پیوند موقت تا دو دقیقه باز می‌ماند تا فایل ناقص ذخیره نشود */
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 120000);
+      markDownloaded(true);
+    }).catch(function (e) { alert(T.errDocx + ' ' + e.message); });
   });
+  /* در گوشی: ذخیره یا ارسال مستقیم فایل از منوی اشتراک‌گذاری خود گوشی */
+  (function () {
+    var btn = $('shareBtn');
+    try {
+      var probe = new File([new Uint8Array(4)], 'a.docx', { type: DOCX });
+      if (!(navigator.canShare && navigator.canShare({ files: [probe] }) && matchMedia('(pointer:coarse)').matches)) return;
+    } catch (e) { return; }
+    btn.classList.remove('hidden');
+    btn.addEventListener('click', function () {
+      if (!result) return;
+      makeDocx().then(function (f) {
+        return navigator.share({ files: [new File([f.blob], f.name, { type: DOCX })], title: f.name }).then(function () { markDownloaded(true); });
+      }).catch(function (e) { if (e && e.name !== 'AbortError') alert(T.errDocx + ' ' + (e.message || e)); });
+    });
+  })();
+  /* مرورگر داخلی تلگرام، اینستاگرام و مانند آن‌ها معمولاً فایل را درست ذخیره نمی‌کنند */
+  (function () {
+    var ua = navigator.userAgent || '';
+    if (/Telegram|Instagram|FBAN|FBAV|FB_IAB|WhatsApp|Line\/|; wv\)/i.test(ua)) $('iabWarn').classList.remove('hidden');
+  })();
 })();
