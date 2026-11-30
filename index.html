@@ -122,6 +122,14 @@ code{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Menlo,monospace
 .status.info{background:var(--brand-soft)}
 .status.err{background:var(--err-soft);color:var(--err)}
 .status.ok{background:var(--brand-soft);color:var(--ok);font-weight:600}
+.fixban{display:flex;gap:12px;align-items:center;background:var(--surface);border:2px solid var(--brand);border-radius:16px;padding:12px 14px;margin-top:16px;color:var(--ink);text-decoration:none;box-shadow:var(--shadow)}
+.fixban:hover{background:var(--brand-soft)}
+.fixban .ic{width:34px;height:34px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-size:17px;flex:none}
+.fixban .tx{flex:1;min-width:0}.fixban b{display:block;font-size:15px}.fixban .tx span{display:block;font-size:13.5px;color:var(--muted);margin-top:2px}
+.fixban .go{background:var(--brand);color:var(--brand-ink);border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px;white-space:nowrap;flex:none}
+@media (max-width:520px){.fixban{flex-wrap:wrap}.fixban .go{width:100%;text-align:center}}
+.fsteps{margin:4px 0 14px;padding-inline-start:22px}.fsteps li{margin:4px 0}
+.back{display:inline-block;margin-top:14px;font-weight:700;color:var(--brand)}
 .bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:10px}
 .bar i{display:block;height:100%;width:0;background:var(--brand);transition:width .3s}
 .bar.indef i{width:35%;animation:slide 1.3s ease-in-out infinite}
@@ -182,13 +190,14 @@ html[lang=fa] .card ol{list-style-type:persian}
 <body>
 <div class="top"><div class="wrap">
   <div class="topbar"><span class="pill">ابزار رایگان برای کوچ‌ها</span>
-    <div class="tbtns"><a href="#guide">راهنمای کامل</a><a href="en/" lang="en">English</a><button id="themeBtn" type="button">تیره / روشن</button></div></div>
+    <div class="tbtns"><a href="#guide">راهنمای کامل</a><a href="fix/">تبدیل فایل به Word</a><a href="en/" lang="en">English</a><button id="themeBtn" type="button">تیره / روشن</button></div></div>
   <div class="brand"><img src="assets/logo.svg" width="56" height="56" alt=""><h1>ایجادکننده متن جلسه منتورینگ کوچینگ</h1></div>
   <p class="lead">فایل صوتی جلسه را بدهید؛ متن کامل، زمان‌دار و با تفکیک کوچ و مراجع را در قالب <span class="en">Word</span> منتور تحویل بگیرید.</p>
   <div class="trust"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><div>صدای جلسه مستقیم از دستگاه خودتان به <span class="en">ElevenLabs</span> (ایلون‌لبز) می‌رود و به هیچ سرور دیگری، از جمله سازنده‌ی این صفحه، فرستاده نمی‌شود. فایل <span class="en">Word</span> هم روی دستگاه خودتان ساخته می‌شود.</div></div>
 </div></div>
 <main class="wrap">
   <div class="keepbox hidden" id="iabWarn" role="alert">⚠️ <strong>این صفحه داخل برنامه‌ای مثل تلگرام یا اینستاگرام باز شده است.</strong> مرورگر داخلی این برنامه‌ها معمولاً فایل Word را درست ذخیره نمی‌کند (بدون پسوند <bdi dir="ltr">.docx</bdi> یا ناقص). قبل از شروع، از منوی بالای صفحه (⋮ یا …) گزینه‌ی «باز کردن در مرورگر» (<span class="en">Open in Chrome / Safari</span>) را بزنید.</div>
+  <a class="fixban" href="fix/"><span class="ic">⇄</span><span class="tx"><b>فایل Word قبلی‌تان باز نمی‌شود؟</b><span>اگر گوشی فایل متن جلسه را بدون پسوند یا خراب ذخیره کرده، در صفحه‌ی جداگانه آن را به فایل Word سالم تبدیل کنید؛ بدون کلید و بدون هزینه.</span></span><span class="go">تبدیل فایل ←</span></a>
   <section class="card">
     <h2><span class="num">۱</span>کلید <span class="en">ElevenLabs</span> (ایلون‌لبز)</h2>
     <p class="sub">فقط یک‌بار لازم است. هر نفر با حساب رایگان خودش ماهانه حدود چهار ساعت و نیم، یعنی تقریباً چهار جلسه‌ی یک‌ساعته، سهمیه دارد.</p>
@@ -232,19 +241,9 @@ html[lang=fa] .card ol{list-style-type:persian}
     <div class="keepbox" id="keepBox">⚠️ <strong>همین حالا فایل Word را دانلود کنید.</strong> متن فقط تا وقتی این صفحه باز است نگه داشته می‌شود و هیچ‌جا ذخیره نمی‌شود. اگر بدون دانلود صفحه را ببندید، تازه کنید یا از آن خارج شوید، <strong>متن پاک می‌شود</strong> و برای ساختن دوباره باید فایل را دوباره بفرستید که دوباره از سهمیه‌تان کم می‌کند.</div>
     <div class="actions"><button class="btn btn-primary" id="dlBtn" type="button">دانلود فایل <span class="en">Word</span></button><button class="btn btn-ghost hidden" id="shareBtn" type="button">📲 ذخیره یا ارسال از گوشی</button><button class="btn btn-ghost" id="swapBtn" type="button">جابه‌جایی کوچ و مراجع</button></div>
     <p class="dl-ok hidden" id="dlOk" role="status"></p>
+    <p class="hint">اگر فایل در گوشی درست ذخیره نشد یا Word بازش نکرد، آن را در <a href="fix/">صفحه‌ی تبدیل فایل به Word</a> بدهید.</p>
     <div class="review" id="reviewBox"><h3>این کلمه‌ها را با صدا چک کنید</h3><p style="margin:0 0 8px">موتور تبدیل گفتار به این کلمه‌ها اطمینان کمتری داشته است. همین کلمه‌ها در متن پایین با <mark>رنگ زرد</mark> مشخص شده‌اند؛ کنار هر کدام زمانش در فایل صوتی آمده تا راحت پیدایش کنید.</p><div class="chips" id="chips" dir="rtl"></div></div>
     <div class="tablewrap"><table><thead><tr><th>زمان</th><th>گوینده</th><th>متن</th></tr></thead><tbody id="tbody"></tbody></table></div>
-  </section>
-
-  <section class="card" id="fix">
-    <h2><span class="num">⇄</span>تبدیل فایل قبلی به Word</h2>
-    <p class="sub">اگر قبلاً متن جلسه را از همین سایت گرفته‌اید ولی گوشی آن را بدون پسوند Word یا با پسوند اشتباه ذخیره کرده و Word بازش نمی‌کند، همان فایل را اینجا انتخاب کنید تا فایل Word سالم تحویل بگیرید. نیازی به کلید نیست و هزینه‌ای ندارد.</p>
-    <label class="drop" id="fixDrop"><input id="fixIn" type="file">
-      <strong id="fixTitle">انتخاب فایل قبلی</strong><span>برای انتخاب بزنید</span></label>
-    <div class="notebox">🔒 تبدیل کاملاً روی دستگاه خودتان انجام می‌شود و فایل به هیچ جایی فرستاده نمی‌شود. اگر بعد از تبدیل هم فایل در گوشی درست ذخیره نشد، صفحه را در کروم یا سافاری باز کنید (نه داخل تلگرام یا اینستاگرام).</div>
-    <button class="btn btn-primary btn-block" id="fixBtn" type="button" disabled>تبدیل به Word</button>
-    <div class="status" id="fixStatus" role="status" aria-live="polite"><div id="fixText"></div><div class="bar hidden" id="fixBar"><i></i></div></div>
-    <div class="actions"><button class="btn btn-ghost hidden" id="fixShare" type="button">📲 ذخیره یا ارسال از گوشی</button></div>
   </section>
 
   <section class="card" id="guide">
@@ -342,7 +341,7 @@ html[lang=fa] .card ol{list-style-type:persian}
 <tr><th>مشکل یا پیام</th><th>علت و راه‌حل</th></tr>
 <tr><td>دکمه‌ی «ساخت متن جلسه» کم‌رنگ است</td><td>کلید ذخیره نشده یا فایل انتخاب نشده. هر دو را چک کنید.</td></tr>
 <tr><td>«کلید اجازه‌ی Speech to Text ندارد»</td><td>رایج‌ترین مشکل است. کلید درست است ولی دسترسی تبدیل گفتار به متن خاموش مانده. یک کلید تازه بسازید و موقع ساخت <span class="en">Restrict Key</span> را خاموش کنید (یا اگر روشن است، <span class="en">Speech to Text</span> را روی <span class="en">Access</span> بگذارید). ویرایش کلید قبلی گاهی ذخیره نمی‌شود؛ کلید تازه مطمئن‌تر است.</td></tr>
-<tr><td>فایل در گوشی با فرمت Word ذخیره نشد یا Word بازش نمی‌کند</td><td>معمولاً به‌خاطر باز کردن سایت داخل تلگرام یا اینستاگرام است. سایت را در کروم یا سافاری باز کنید. فایل فعلی را هم در بخش <a href="#fix">«تبدیل فایل قبلی به Word»</a> همین صفحه بدهید تا فایل Word سالم تحویل بگیرید. در گوشی می‌توانید از دکمه‌ی «ذخیره یا ارسال از گوشی» هم استفاده کنید.</td></tr>
+<tr><td>فایل در گوشی با فرمت Word ذخیره نشد یا Word بازش نمی‌کند</td><td>معمولاً به‌خاطر باز کردن سایت داخل تلگرام یا اینستاگرام است. سایت را در کروم یا سافاری باز کنید. فایل فعلی را هم در بخش <a href="fix/">«تبدیل فایل قبلی به Word»</a> همین صفحه بدهید تا فایل Word سالم تحویل بگیرید. در گوشی می‌توانید از دکمه‌ی «ذخیره یا ارسال از گوشی» هم استفاده کنید.</td></tr>
 <tr><td>«کلید پذیرفته نشد»</td><td>کلید را حذف و دوباره کامل کپی کنید؛ مطمئن شوید فاصله‌ی اضافه ندارد.</td></tr>
 <tr><td>«استفاده‌ی رایگان برای حساب شما بسته است»</td><td>ElevenLabs کل حساب رایگان را مسدود کرده، معمولاً به‌خاطر چند حساب رایگان یا فیلترشکن. عوض کردن فیلترشکن یا کلید فایده ندارد؛ کلید حساب دیگری را که قبلاً کار می‌کرده وارد کنید یا پلن پولی بگیرید.</td></tr>
 <tr><td>«ارتباط برقرار نشد»</td><td>فیلترشکن خاموش است یا اینترنت قطع است.</td></tr>
@@ -372,6 +371,8 @@ html[lang=fa] .card ol{list-style-type:persian}
 <h4>خودتان بررسی کنید</h4><ul><li>کد کامل در مخزن عمومی <span class="en">GitHub</span> قابل خواندن است.</li><li>در مرورگر کامپیوتر، ابزار توسعه‌دهنده (<span class="en">Developer Tools</span>) ← زبانه‌ی <span class="en">Network</span> را باز کنید و یک فایل بسازید؛ می‌بینید تنها درخواست بیرونی به <code>api.elevenlabs.io</code> است.</li></ul>
 <h4>یک نکته‌ی صادقانه</h4><p>خود <span class="en">ElevenLabs</span> برای تبدیل صدا به متن، فایل را دریافت می‌کند و تابع سیاست حریم خصوصی خودش است. پس در رضایت‌نامه‌ی مراجع ذکر کنید که صدا برای پیاده‌سازی به یک سرویس هوش مصنوعی داده می‌شود.</p></div></details>
   </section>
+
+  <a class="fixban" href="fix/"><span class="ic">⇄</span><span class="tx"><b>فایل Word قبلی‌تان باز نمی‌شود؟</b><span>اگر گوشی فایل متن جلسه را بدون پسوند یا خراب ذخیره کرده، در صفحه‌ی جداگانه آن را به فایل Word سالم تبدیل کنید؛ بدون کلید و بدون هزینه.</span></span><span class="go">تبدیل فایل ←</span></a>
 
   <footer>
     <strong>پیش از تحویل به منتور:</strong>

@@ -122,6 +122,14 @@ code{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Menlo,monospace
 .status.info{background:var(--brand-soft)}
 .status.err{background:var(--err-soft);color:var(--err)}
 .status.ok{background:var(--brand-soft);color:var(--ok);font-weight:600}
+.fixban{display:flex;gap:12px;align-items:center;background:var(--surface);border:2px solid var(--brand);border-radius:16px;padding:12px 14px;margin-top:16px;color:var(--ink);text-decoration:none;box-shadow:var(--shadow)}
+.fixban:hover{background:var(--brand-soft)}
+.fixban .ic{width:34px;height:34px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-size:17px;flex:none}
+.fixban .tx{flex:1;min-width:0}.fixban b{display:block;font-size:15px}.fixban .tx span{display:block;font-size:13.5px;color:var(--muted);margin-top:2px}
+.fixban .go{background:var(--brand);color:var(--brand-ink);border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px;white-space:nowrap;flex:none}
+@media (max-width:520px){.fixban{flex-wrap:wrap}.fixban .go{width:100%;text-align:center}}
+.fsteps{margin:4px 0 14px;padding-inline-start:22px}.fsteps li{margin:4px 0}
+.back{display:inline-block;margin-top:14px;font-weight:700;color:var(--brand)}
 .bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:10px}
 .bar i{display:block;height:100%;width:0;background:var(--brand);transition:width .3s}
 .bar.indef i{width:35%;animation:slide 1.3s ease-in-out infinite}
@@ -182,13 +190,14 @@ html[lang=fa] .card ol{list-style-type:persian}
 <body>
 <div class="top"><div class="wrap">
   <div class="topbar"><span class="pill">Free tool for coaches</span>
-    <div class="tbtns"><a href="#guide">Full guide</a><a href="../" lang="fa">فارسی</a><button id="themeBtn" type="button">Dark / Light</button></div></div>
+    <div class="tbtns"><a href="#guide">Full guide</a><a href="fix/">Convert to Word</a><a href="../" lang="fa">فارسی</a><button id="themeBtn" type="button">Dark / Light</button></div></div>
   <div class="brand"><img src="../assets/logo.svg" width="56" height="56" alt=""><h1>Coaching Mentoring Session Transcript Generator</h1></div>
   <p class="lead">Upload a recorded session and get a complete, time-stamped transcript, split into coach and client, in the mentor’s Word template.</p>
   <div class="trust"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><div>Your audio goes straight from your own device to ElevenLabs and is never sent to any other server, including the maker of this page. The Word file is built on your own device.</div></div>
 </div></div>
 <main class="wrap">
   <div class="keepbox hidden" id="iabWarn" role="alert">⚠️ <strong>This page is open inside an app such as Telegram or Instagram.</strong> Their built-in browsers often don’t save the Word file properly (no .docx extension, or a broken file). Before you start, use the menu at the top (⋮ or …) and choose “Open in Chrome / Safari”.</div>
+  <a class="fixban" href="fix/"><span class="ic">⇄</span><span class="tx"><b>Earlier Word file won’t open?</b><span>If your phone saved the transcript without an extension or broken, convert it into a working Word file on a separate page — no key, no cost.</span></span><span class="go">Convert file →</span></a>
   <section class="card">
     <h2><span class="num">1</span>ElevenLabs key</h2>
     <p class="sub">Needed only once. Each person’s free account includes about 4.5 hours a month, roughly four one-hour sessions.</p>
@@ -232,19 +241,9 @@ html[lang=fa] .card ol{list-style-type:persian}
     <div class="keepbox" id="keepBox">⚠️ <strong>Download the Word file now.</strong> The transcript only exists while this page is open and is not saved anywhere. If you close, refresh or leave the page without downloading, <strong>the transcript is deleted</strong> and you would have to send the file again, using your allowance again.</div>
     <div class="actions"><button class="btn btn-primary" id="dlBtn" type="button">Download Word file</button><button class="btn btn-ghost hidden" id="shareBtn" type="button">📲 Save or share from phone</button><button class="btn btn-ghost" id="swapBtn" type="button">Swap coach and client</button></div>
     <p class="dl-ok hidden" id="dlOk" role="status"></p>
+    <p class="hint">If the file wasn’t saved properly on your phone or Word won’t open it, use the <a href="fix/">Convert to Word page</a>.</p>
     <div class="review" id="reviewBox"><h3>Check these words against the audio</h3><p style="margin:0 0 8px">The speech engine was less confident about these words. They are <mark>highlighted in yellow</mark> in the text below, each with its time in the recording so you can find it quickly.</p><div class="chips" id="chips" dir="rtl"></div></div>
     <div class="tablewrap"><table><thead><tr><th>Time</th><th>Speaker</th><th>Text</th></tr></thead><tbody id="tbody"></tbody></table></div>
-  </section>
-
-  <section class="card" id="fix">
-    <h2><span class="num">⇄</span>Convert an earlier file to Word</h2>
-    <p class="sub">If you already got a transcript from this site but your phone saved it without the Word extension, or with the wrong one, and Word won’t open it, choose that file here to get a working Word file back. No key needed and it’s free.</p>
-    <label class="drop" id="fixDrop"><input id="fixIn" type="file">
-      <strong id="fixTitle">Choose the earlier file</strong><span>Tap to choose</span></label>
-    <div class="notebox">🔒 The conversion happens entirely on your device and the file is not sent anywhere. If the file still isn’t saved properly on your phone, open this page in Chrome or Safari (not inside Telegram or Instagram).</div>
-    <button class="btn btn-primary btn-block" id="fixBtn" type="button" disabled>Convert to Word</button>
-    <div class="status" id="fixStatus" role="status" aria-live="polite"><div id="fixText"></div><div class="bar hidden" id="fixBar"><i></i></div></div>
-    <div class="actions"><button class="btn btn-ghost hidden" id="fixShare" type="button">📲 Save or share from phone</button></div>
   </section>
 
   <section class="card" id="guide">
@@ -302,7 +301,7 @@ html[lang=fa] .card ol{list-style-type:persian}
 <tr><th>Problem or message</th><th>Cause and fix</th></tr>
 <tr><td>“Create transcript” is greyed out</td><td>No key saved or no file chosen.</td></tr>
 <tr><td>“The key doesn’t have Speech to Text permission”</td><td>The most common problem. The key is valid but Speech to Text access is off. Create a new key and turn Restrict Key off when creating it (or, if it’s on, set Speech to Text to Access). Editing an existing key sometimes doesn’t save; a new key is more reliable.</td></tr>
-<tr><td>On the phone the file isn’t saved as Word, or Word won’t open it</td><td>Usually because the site was opened inside Telegram or Instagram. Open it in Chrome or Safari. Give the current file to the <a href="#fix">“Convert an earlier file to Word”</a> section on this page to get a working Word file. On a phone you can also use the “Save or share from phone” button.</td></tr>
+<tr><td>On the phone the file isn’t saved as Word, or Word won’t open it</td><td>Usually because the site was opened inside Telegram or Instagram. Open it in Chrome or Safari. Give the current file to the <a href="fix/">“Convert an earlier file to Word”</a> section on this page to get a working Word file. On a phone you can also use the “Save or share from phone” button.</td></tr>
 <tr><td>“The key was rejected”</td><td>Remove it and copy the whole key again; make sure there are no extra spaces.</td></tr>
 <tr><td>“Free use disabled for your account”</td><td>ElevenLabs has blocked the whole free account, usually because of several free accounts or VPN use. A new VPN or key won’t help; use the key of another account that used to work, or a paid plan.</td></tr>
 <tr><td>“Could not connect”</td><td>VPN off or no internet.</td></tr>
@@ -332,6 +331,8 @@ html[lang=fa] .card ol{list-style-type:persian}
 <h4>Check it yourself</h4><ul><li>The full code is readable in the public GitHub repository.</li><li>On a computer, open Developer Tools → Network and make a transcript: the only outside request is to <code>api.elevenlabs.io</code>.</li></ul>
 <h4>One honest caveat</h4><p>ElevenLabs itself receives the audio in order to transcribe it, under its own privacy policy. Mention in your client’s consent that the recording is processed by an AI transcription service.</p></div></details>
   </section>
+
+  <a class="fixban" href="fix/"><span class="ic">⇄</span><span class="tx"><b>Earlier Word file won’t open?</b><span>If your phone saved the transcript without an extension or broken, convert it into a working Word file on a separate page — no key, no cost.</span></span><span class="go">Convert file →</span></a>
 
   <footer>
     <strong>Before you send it to your mentor:</strong>
