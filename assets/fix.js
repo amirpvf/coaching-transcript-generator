@@ -251,6 +251,25 @@
         });
         if (rows.length) return rows;
       }
+      /* هر جدول دیگری که ستون اولش زمان است: پیش‌نمایش Word در آیفون (Quick Look)، خروجی HTML خود Word، Google Docs و مانند آن‌ها */
+      for (var q = 0; q < tries.length; q++) {
+        var tt = tries[q], a0 = tt.indexOf('<table'), a1 = tt.lastIndexOf('</table>');
+        if (a0 < 0 || a1 < a0) continue;
+        var dd = new DOMParser().parseFromString('<!doctype html><meta charset="utf-8">' + tt.slice(a0, a1 + 8), 'text/html'), out = [];
+        dd.querySelectorAll('tr').forEach(function (tr) {
+          var td = tr.querySelectorAll(':scope > td, :scope > th'); if (td.length < 3) return;
+          var cell = function (c) {
+            var ps = c.querySelectorAll('p');
+            var s = ps.length ? Array.prototype.map.call(ps, function (p) { return p.textContent; }).join(' ') : c.textContent;
+            return s.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+          };
+          var time = latin(cell(td[0])), who = cell(td[1]), txt = cell(td[2]);
+          if (!/^\d{1,2}(:\d{2}){1,2}$/.test(time) || !txt) return;
+          var role = /^(کوچ|coach)$/i.test(who) ? 'کوچ' : /^(مراجع|client)$/i.test(who) ? 'مراجع' : who;
+          out.push({ time: time, role: role, text: txt });
+        });
+        if (out.length) return out;
+      }
       return null;
     }
     function templateBytes() { return b64(window.TEMPLATE_B64); }
