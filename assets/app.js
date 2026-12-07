@@ -549,6 +549,7 @@
     }).join('');
     $('resultCard').classList.remove('hidden');
     $('resultCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    prepDocx();
   }
 
   $('swapBtn').addEventListener('click', function () {
@@ -567,34 +568,52 @@
       .then(function (z) { return z.generateAsync({ type: 'blob', compression: 'DEFLATE', mimeType: DOCX }); })
       .then(function (blob) { return { blob: new Blob([blob], { type: DOCX }), name: name }; });
   }
-  $('dlBtn').addEventListener('click', function () {
+  /* آیفون و آیپد: سافاری دانلودی را که با تأخیر شروع شود قبول نمی‌کند و صفحه را به شکل webarchive ذخیره می‌کند.
+     برای همین فایل Word از قبل ساخته می‌شود تا با زدن دکمه، بی‌درنگ تحویل داده شود. */
+  var IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var docxCache = null, docxKey = '', prepTimer = 0;
+  function stateKey() { return (result ? result.rows.length + '|' + coachId : '') + '|' + $('coachIn').value.trim(); }
+  function prepDocx() {
     if (!result) return;
-    makeDocx().then(function (f) {
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(f.blob); a.download = f.name; a.type = DOCX;
-      document.body.appendChild(a); a.click();
-      /* بعضی گوشی‌ها فایل را با تأخیر می‌خوانند؛ پیوند موقت تا دو دقیقه باز می‌ماند تا فایل ناقص ذخیره نشود */
-      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 120000);
-      markDownloaded(true);
-    }).catch(function (e) { alert(T.errDocx + ' ' + e.message); });
-  });
+    var k = stateKey(); if (docxCache && docxKey === k) return;
+    docxKey = k; docxCache = null;
+    makeDocx().then(function (f) { if (docxKey === k) docxCache = f; }).catch(function () {});
+  }
+  $('coachIn').addEventListener('input', function () { clearTimeout(prepTimer); prepTimer = setTimeout(prepDocx, 300); });
   function canShareDocx() {
     try {
       var probe = new File([new Uint8Array(4)], 'a.docx', { type: DOCX });
       return !!(navigator.canShare && navigator.canShare({ files: [probe] }) && matchMedia('(pointer:coarse)').matches);
     } catch (e) { return false; }
   }
+  function saveLink(f) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(f.blob); a.download = f.name; a.type = DOCX;
+    document.body.appendChild(a); a.click();
+    /* بعضی گوشی‌ها فایل را با تأخیر می‌خوانند؛ پیوند موقت تا دو دقیقه باز می‌ماند تا فایل ناقص ذخیره نشود */
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 120000);
+    markDownloaded(true);
+  }
+  function shareFile(f, fallback) {
+    navigator.share({ files: [new File([f.blob], f.name, { type: DOCX })], title: f.name })
+      .then(function () { markDownloaded(true); })
+      .catch(function (e) { if (e && e.name === 'AbortError') return; if (fallback) saveLink(f); else alert(T.errDocx + ' ' + (e && e.message || e)); });
+  }
+  /* در آیفون، دکمه‌ی دانلود منوی اشتراک‌گذاری را باز می‌کند تا با Save to Files خود فایل Word ذخیره شود */
+  function deliver(f) { if (IOS && canShareDocx()) shareFile(f, true); else saveLink(f); }
+  function withDocx(fn) {
+    if (!result) return;
+    if (docxCache && docxKey === stateKey()) { fn(docxCache); return; }
+    makeDocx().then(fn).catch(function (e) { alert(T.errDocx + ' ' + e.message); });
+  }
+  $('dlBtn').addEventListener('click', function () { withDocx(deliver); });
+  if (IOS) $('iosHint').classList.remove('hidden');
   /* در گوشی: ذخیره یا ارسال مستقیم فایل از منوی اشتراک‌گذاری خود گوشی */
   (function () {
     var btn = $('shareBtn');
     if (!canShareDocx()) return;
     btn.classList.remove('hidden');
-    btn.addEventListener('click', function () {
-      if (!result) return;
-      makeDocx().then(function (f) {
-        return navigator.share({ files: [new File([f.blob], f.name, { type: DOCX })], title: f.name }).then(function () { markDownloaded(true); });
-      }).catch(function (e) { if (e && e.name !== 'AbortError') alert(T.errDocx + ' ' + (e.message || e)); });
-    });
+    btn.addEventListener('click', function () { withDocx(function (f) { shareFile(f, false); }); });
   })();
   /* مرورگر داخلی تلگرام، اینستاگرام و مانند آن‌ها معمولاً فایل را درست ذخیره نمی‌کنند */
   (function () {

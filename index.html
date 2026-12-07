@@ -128,6 +128,8 @@ code{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Menlo,monospace
 .fixban .tx{flex:1;min-width:0}.fixban b{display:block;font-size:15px}.fixban .tx span{display:block;font-size:13.5px;color:var(--muted);margin-top:2px}
 .fixban .go{background:var(--brand);color:var(--brand-ink);border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px;white-space:nowrap;flex:none}
 @media (max-width:520px){.fixban{flex-wrap:wrap}.fixban .go{width:100%;text-align:center}}
+.tipbox{background:var(--brand-soft);border:2px solid var(--brand);border-radius:14px;padding:12px 14px;margin:14px 0;font-size:15px;line-height:1.9;color:var(--ink)}
+.tipbox strong{font-weight:800}
 .fsteps{margin:4px 0 14px;padding-inline-start:22px}.fsteps li{margin:4px 0}
 .back{display:inline-block;margin-top:14px;font-weight:700;color:var(--brand)}
 .bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:10px}
@@ -225,6 +227,7 @@ html[lang=fa] .card ol{list-style-type:persian}
     <div class="notebox">🌐 <strong>اگر از ایران وصل می‌شوید:</strong> باز کردن این صفحه فیلترشکن نمی‌خواهد، ولی <strong>قبل از زدن دکمه‌ی پایین، <span class="en">VPN</span> (فیلترشکن) را روشن کنید</strong> و تا آمدن نتیجه روشن نگه دارید؛ چون فایل مستقیم به <span class="en">ElevenLabs</span> می‌رود که آی‌پی ایران را مسدود کرده است.</div>
     <div class="notebox">⏳ <strong>نیازمند صبوری است:</strong> ساخت متن زمان‌بر است و برای یک جلسه‌ی یک‌ساعته معمولاً <strong>۵ تا ۱۰ دقیقه</strong> و گاهی بیشتر طول می‌کشد، بسته به سرعت اینترنت و فیلترشکن. تا آمدن نتیجه صفحه را باز نگه دارید.</div>
     <div class="notebox hidden" id="chunkNote">✂️ <strong>این فایل بلند است و بخش‌بخش ارسال می‌شود.</strong> ابزار آن را روی دستگاه شما به بخش‌های حدوداً ۸ دقیقه‌ای، در لحظه‌های سکوت، تقسیم می‌کند و یکی‌یکی می‌فرستد. اگر اتصال قطع شود فقط همان بخش دوباره فرستاده می‌شود، نه کل فایل؛ پس نه کار از دست می‌رود و نه سهمیه هدر می‌رود. در پایان، بخش‌ها با زمان درست کنار هم قرار می‌گیرند و نتیجه همان متن کامل است. <a href="#g-chunks">توضیح بیشتر</a></div>
+    <div class="tipbox">💻 <strong>مهم: برای دریافت درست فایل Word، سایت را با کامپیوتر یا لپ‌تاپ باز کنید؛ یا در گوشی، مستقیم در مرورگر کروم یا سافاری (نه داخل تلگرام، واتساپ یا اینستاگرام).</strong></div>
     <button class="btn btn-primary btn-block" id="goBtn" type="button" disabled>ساخت متن جلسه</button>
     <p class="hint" style="text-align:center">⚠️ تا آمدن نتیجه از این صفحه خارج نشوید، به برنامه‌ی دیگری نروید و صفحه‌ی گوشی را قفل نکنید. فایل‌های بلند خودکار به چند بخش تقسیم می‌شوند تا اگر اتصال قطع شد، فقط همان بخش دوباره فرستاده شود.</p>
     <div class="status" id="status" role="status" aria-live="polite"><div id="statusText"></div><div class="bar" id="bar"><i id="barFill"></i></div></div>
@@ -239,7 +242,9 @@ html[lang=fa] .card ol{list-style-type:persian}
     </div>
     <p class="sub" style="margin-top:10px">کوچ از روی خود جلسه تشخیص داده شده است؛ کسی که بیشتر سؤال می‌پرسد. اگر برعکس است، دکمه‌ی جابه‌جایی را بزنید.</p>
     <div class="keepbox" id="keepBox">⚠️ <strong>همین حالا فایل Word را دانلود کنید.</strong> متن فقط تا وقتی این صفحه باز است نگه داشته می‌شود و هیچ‌جا ذخیره نمی‌شود. اگر بدون دانلود صفحه را ببندید، تازه کنید یا از آن خارج شوید، <strong>متن پاک می‌شود</strong> و برای ساختن دوباره باید فایل را دوباره بفرستید که دوباره از سهمیه‌تان کم می‌کند.</div>
+    <div class="tipbox">💻 <strong>مهم: برای دریافت درست فایل Word، سایت را با کامپیوتر یا لپ‌تاپ باز کنید؛ یا در گوشی، مستقیم در مرورگر کروم یا سافاری (نه داخل تلگرام، واتساپ یا اینستاگرام).</strong></div>
     <div class="actions"><button class="btn btn-primary" id="dlBtn" type="button">دانلود فایل <span class="en">Word</span></button><button class="btn btn-ghost hidden" id="shareBtn" type="button">📲 ذخیره یا ارسال از گوشی</button><button class="btn btn-ghost" id="swapBtn" type="button">جابه‌جایی کوچ و مراجع</button></div>
+    <p class="hint hidden" id="iosHint"><strong>📱 در آیفون: بعد از زدن دکمه‌ی دانلود، در پنجره‌ای که باز می‌شود گزینه‌ی «Save to Files» را بزنید تا خود فایل Word ذخیره شود.</strong></p>
     <p class="dl-ok hidden" id="dlOk" role="status"></p>
     <p class="hint">اگر فایل در گوشی درست ذخیره نشد یا Word بازش نکرد، آن را در <a href="fix/">صفحه‌ی تبدیل فایل به Word</a> بدهید.</p>
     <div class="review" id="reviewBox"><h3>این کلمه‌ها را با صدا چک کنید</h3><p style="margin:0 0 8px">موتور تبدیل گفتار به این کلمه‌ها اطمینان کمتری داشته است. همین کلمه‌ها در متن پایین با <mark>رنگ زرد</mark> مشخص شده‌اند؛ کنار هر کدام زمانش در فایل صوتی آمده تا راحت پیدایش کنید.</p><div class="chips" id="chips" dir="rtl"></div></div>

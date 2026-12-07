@@ -126,6 +126,8 @@ code{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Menlo,monospace
 .fixban .tx{flex:1;min-width:0}.fixban b{display:block;font-size:15px}.fixban .tx span{display:block;font-size:13.5px;color:var(--muted);margin-top:2px}
 .fixban .go{background:var(--brand);color:var(--brand-ink);border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px;white-space:nowrap;flex:none}
 @media (max-width:520px){.fixban{flex-wrap:wrap}.fixban .go{width:100%;text-align:center}}
+.tipbox{background:var(--brand-soft);border:2px solid var(--brand);border-radius:14px;padding:12px 14px;margin:14px 0;font-size:15px;line-height:1.9;color:var(--ink)}
+.tipbox strong{font-weight:800}
 .fsteps{margin:4px 0 14px;padding-inline-start:22px}.fsteps li{margin:4px 0}
 .back{display:inline-block;margin-top:14px;font-weight:700;color:var(--brand)}
 .bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:10px}
@@ -197,13 +199,16 @@ html[lang=fa] .card ol{list-style-type:persian}
   <div class="keepbox hidden" id="iabWarn" role="alert">⚠️ <strong>This page is open inside an app such as Telegram or Instagram.</strong> Their built-in browsers often don’t save the Word file properly (no .docx extension, or a broken file). Before you start, use the menu at the top (⋮ or …) and choose “Open in Chrome / Safari”.</div>
   <section class="card" id="fix">
     <h2><span class="num">⇄</span>Convert an earlier file to Word</h2>
+    <div class="tipbox">⚠️ <strong>This page is only for a file you already got from this site that Word won’t open. Don’t put an audio file here; to create a transcript from audio, go to the <a href="../">main page</a>.</strong></div>
     <p class="sub">Just three steps:</p>
     <ol class="fsteps"><li>Choose the file you downloaded earlier in the box below (whatever its name or extension).</li><li>Tap “Convert to Word”.</li><li>A working Word file is downloaded and opens in Word.</li></ol>
     <label class="drop" id="fixDrop"><input id="fixIn" type="file">
       <strong id="fixTitle">Choose the earlier file</strong><span>Tap to choose</span></label>
     <button class="btn btn-primary btn-block" id="fixBtn" type="button" disabled style="margin-top:14px">Convert to Word</button>
     <div class="status" id="fixStatus" role="status" aria-live="polite"><div id="fixText"></div><div class="bar hidden" id="fixBar"><i></i></div></div>
-    <div class="actions"><button class="btn btn-ghost hidden" id="fixShare" type="button">📲 Save or share from phone</button></div>
+    <div class="actions"><a class="btn btn-primary hidden" id="fixGoMain" href="../">Go to create a transcript</a><button class="btn btn-primary hidden" id="fixDl" type="button">Download Word file</button><button class="btn btn-ghost hidden" id="fixShare" type="button">📲 Save or share from phone</button></div>
+    <p class="hint hidden" id="iosHint"><strong>📱 On iPhone: after tapping Download, choose “Save to Files” in the sheet that opens, so the Word file itself is saved.</strong></p>
+    <div class="tipbox">💻 <strong>Important: to get the Word file reliably, open this site on a computer or laptop, or on your phone directly in Chrome or Safari (not inside Telegram, WhatsApp or Instagram).</strong></div>
   </section>
   <a class="back" href="../">← Back to creating a transcript</a>
   <footer>

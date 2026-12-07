@@ -129,6 +129,7 @@
     document.documentElement.setAttribute('data-theme', next); store('set', 'theme', next);
   });
   var DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  var IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   function canShareDocx() {
     try {
       var probe = new File([new Uint8Array(4)], 'a.docx', { type: DOCX });
@@ -185,7 +186,8 @@
       return b + '.docx';
     }
     inp.addEventListener('change', function () {
-      var f = inp.files[0]; fixed = null; $('fixShare').classList.add('hidden'); msg('', '');
+      var f = inp.files[0]; fixed = null; msg('', '');
+      ['fixShare', 'fixDl', 'fixGoMain', 'iosHint'].forEach(function (id) { $(id).classList.add('hidden'); });
       $('fixDrop').classList.toggle('has', !!f);
       $('fixTitle').textContent = f ? f.name : T.fx_pick;
       $('fixBtn').disabled = !f;
@@ -258,8 +260,18 @@
         return { zip: zip, note: '' };
       }, function () { return recover(z).then(function (zip) { return { zip: zip, note: T.fx_recovered }; }); });
     }
-    function toDocx(u) {
+    /* فایل صوتی یا ویدیویی (اشتباهی به این صفحه آمده) */
+    function isAudio(u, f) {
+      if (f && /^(audio|video)\//.test(f.type || '')) return true;
+      if (f && /\.(m4a|mp3|ogg|oga|opus|wav|aac|amr|flac|wma|webm|mp4|mov|3gp)$/i.test(f.name || '')) return true;
+      var h = String.fromCharCode.apply(null, u.subarray(0, 12));
+      return h.slice(4, 8) === 'ftyp' || h.slice(0, 3) === 'ID3' || h.slice(0, 4) === 'OggS' || h.slice(0, 4) === 'fLaC' ||
+        (h.slice(0, 4) === 'RIFF' && h.slice(8, 12) === 'WAVE') || h.slice(0, 5) === '#!AMR' ||
+        (u[0] === 0x1A && u[1] === 0x45 && u[2] === 0xDF && u[3] === 0xA3) || (u[0] === 0xFF && (u[1] & 0xE0) === 0xE0);
+    }
+    function toDocx(u, f) {
       if (!u.length) return Promise.reject('empty');
+      if (isAudio(u, f)) return Promise.reject('audio');
       if (isZip(u)) return fromZipBytes(u);
       var emb = embeddedZip(u);
       var viaZip = emb ? fromZipBytes(emb) : Promise.reject('notword');
@@ -275,25 +287,33 @@
     $('fixBtn').addEventListener('click', function () {
       var f = inp.files[0]; if (!f) return;
       var btn = this; btn.disabled = true; msg('info', T.fx_working);
-      f.arrayBuffer().then(function (ab) { return toDocx(new Uint8Array(ab)); }).then(function (r) {
+      f.arrayBuffer().then(function (ab) { return toDocx(new Uint8Array(ab), f); }).then(function (r) {
         return r.zip.generateAsync({ type: 'blob', compression: 'DEFLATE', mimeType: DOCX })
           .then(function (blob) { return { blob: new Blob([blob], { type: DOCX }), name: outName(f.name), note: r.note }; });
       }).then(function (r) {
         fixed = r;
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(r.blob); a.download = r.name; a.type = DOCX;
-        document.body.appendChild(a); a.click();
-        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 120000);
-        msg('ok', T.fx_ok + ' «' + r.name + '»' + (r.note ? ' ' + r.note : ''));
+        /* آیفون دانلودی را که با تأخیر شروع شود قبول نمی‌کند؛ آنجا کاربر خودش دکمه‌ی دانلود را می‌زند */
+        if (!IOS) saveLink(r);
+        msg('ok', (IOS ? T.fx_ready : T.fx_ok) + ' «' + r.name + '»' + (r.note ? ' ' + r.note : ''));
+        $('fixDl').classList.remove('hidden');
+        if (IOS) $('iosHint').classList.remove('hidden');
         if (canShareDocx()) $('fixShare').classList.remove('hidden');
       }).catch(function (e) {
-        msg('err', e === 'empty' ? T.fx_empty : e === 'broken' ? T.fx_broken : T.fx_notword);
+        msg('err', e === 'empty' ? T.fx_empty : e === 'broken' ? T.fx_broken : e === 'audio' ? T.fx_audio : T.fx_notword);
+        if (e === 'audio') $('fixGoMain').classList.remove('hidden');
       }).then(function () { btn.disabled = false; });
     });
-    $('fixShare').addEventListener('click', function () {
-      if (!fixed) return;
-      navigator.share({ files: [new File([fixed.blob], fixed.name, { type: DOCX })], title: fixed.name })
-        .catch(function (e) { if (e && e.name !== 'AbortError') msg('err', T.errDocx + ' ' + (e.message || e)); });
-    });
+    function saveLink(r) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(r.blob); a.download = r.name; a.type = DOCX;
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 120000);
+    }
+    function shareFile(r, fallback) {
+      navigator.share({ files: [new File([r.blob], r.name, { type: DOCX })], title: r.name })
+        .catch(function (e) { if (e && e.name === 'AbortError') return; if (fallback) saveLink(r); else msg('err', T.errDocx + ' ' + (e.message || e)); });
+    }
+    $('fixDl').addEventListener('click', function () { if (!fixed) return; if (IOS && canShareDocx()) shareFile(fixed, true); else saveLink(fixed); });
+    $('fixShare').addEventListener('click', function () { if (fixed) shareFile(fixed, false); });
   })();
 })();

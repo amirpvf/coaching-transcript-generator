@@ -126,6 +126,8 @@ code{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Menlo,monospace
 .fixban .tx{flex:1;min-width:0}.fixban b{display:block;font-size:15px}.fixban .tx span{display:block;font-size:13.5px;color:var(--muted);margin-top:2px}
 .fixban .go{background:var(--brand);color:var(--brand-ink);border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px;white-space:nowrap;flex:none}
 @media (max-width:520px){.fixban{flex-wrap:wrap}.fixban .go{width:100%;text-align:center}}
+.tipbox{background:var(--brand-soft);border:2px solid var(--brand);border-radius:14px;padding:12px 14px;margin:14px 0;font-size:15px;line-height:1.9;color:var(--ink)}
+.tipbox strong{font-weight:800}
 .fsteps{margin:4px 0 14px;padding-inline-start:22px}.fsteps li{margin:4px 0}
 .back{display:inline-block;margin-top:14px;font-weight:700;color:var(--brand)}
 .bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:10px}
@@ -197,13 +199,16 @@ html[lang=fa] .card ol{list-style-type:persian}
   <div class="keepbox hidden" id="iabWarn" role="alert">⚠️ <strong>این صفحه داخل برنامه‌ای مثل تلگرام یا اینستاگرام باز شده است.</strong> مرورگر داخلی این برنامه‌ها معمولاً فایل Word را درست ذخیره نمی‌کند (بدون پسوند <bdi dir="ltr">.docx</bdi> یا ناقص). قبل از شروع، از منوی بالای صفحه (⋮ یا …) گزینه‌ی «باز کردن در مرورگر» (<span class="en">Open in Chrome / Safari</span>) را بزنید.</div>
   <section class="card" id="fix">
     <h2><span class="num">⇄</span>تبدیل فایل قبلی به Word</h2>
+    <div class="tipbox">⚠️ <strong>این صفحه فقط برای فایلی است که قبلاً از همین سایت گرفته‌اید و Word بازش نمی‌کند. فایل صوتی را اینجا نگذارید؛ برای ساخت متن جلسه از فایل صوتی به <a href="../">صفحه‌ی اصلی</a> بروید.</strong></div>
     <p class="sub">فقط سه قدم:</p>
     <ol class="fsteps"><li>همان فایلی را که قبلاً دانلود کرده‌اید، در کادر زیر انتخاب کنید (هر اسم یا پسوندی داشته باشد مهم نیست).</li><li>دکمه‌ی «تبدیل به Word» را بزنید.</li><li>فایل Word سالم دانلود می‌شود و در Word باز می‌شود.</li></ol>
     <label class="drop" id="fixDrop"><input id="fixIn" type="file">
       <strong id="fixTitle">انتخاب فایل قبلی</strong><span>برای انتخاب بزنید</span></label>
     <button class="btn btn-primary btn-block" id="fixBtn" type="button" disabled style="margin-top:14px">تبدیل به Word</button>
     <div class="status" id="fixStatus" role="status" aria-live="polite"><div id="fixText"></div><div class="bar hidden" id="fixBar"><i></i></div></div>
-    <div class="actions"><button class="btn btn-ghost hidden" id="fixShare" type="button">📲 ذخیره یا ارسال از گوشی</button></div>
+    <div class="actions"><a class="btn btn-primary hidden" id="fixGoMain" href="../">رفتن به ساخت متن جلسه</a><button class="btn btn-primary hidden" id="fixDl" type="button">دانلود فایل <span class="en">Word</span></button><button class="btn btn-ghost hidden" id="fixShare" type="button">📲 ذخیره یا ارسال از گوشی</button></div>
+    <p class="hint hidden" id="iosHint"><strong>📱 در آیفون: بعد از زدن دکمه‌ی دانلود، در پنجره‌ای که باز می‌شود گزینه‌ی «Save to Files» را بزنید تا خود فایل Word ذخیره شود.</strong></p>
+    <div class="tipbox">💻 <strong>مهم: برای دریافت درست فایل Word، سایت را با کامپیوتر یا لپ‌تاپ باز کنید؛ یا در گوشی، مستقیم در مرورگر کروم یا سافاری (نه داخل تلگرام، واتساپ یا اینستاگرام).</strong></div>
   </section>
   <a class="back" href="../">→ بازگشت به ساخت متن جلسه</a>
   <footer>
