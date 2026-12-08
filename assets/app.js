@@ -595,7 +595,7 @@
     markDownloaded(true);
   }
   function shareFile(f, fallback) {
-    navigator.share({ files: [new File([f.blob], f.name, { type: DOCX })], title: f.name })
+    navigator.share({ files: [new File([f.blob], f.name, { type: DOCX })] })
       .then(function () { markDownloaded(true); })
       .catch(function (e) { if (e && e.name === 'AbortError') return; if (fallback) saveLink(f); else alert(T.errDocx + ' ' + (e && e.message || e)); });
   }

@@ -329,7 +329,7 @@
       setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 120000);
     }
     function shareFile(r, fallback) {
-      navigator.share({ files: [new File([r.blob], r.name, { type: DOCX })], title: r.name })
+      navigator.share({ files: [new File([r.blob], r.name, { type: DOCX })] })
         .catch(function (e) { if (e && e.name === 'AbortError') return; if (fallback) saveLink(r); else msg('err', T.errDocx + ' ' + (e.message || e)); });
     }
     $('fixDl').addEventListener('click', function () { if (!fixed) return; if (IOS && canShareDocx()) shareFile(fixed, true); else saveLink(fixed); });
